@@ -36,13 +36,34 @@ export default function Hero() {
         </Button>
       </div>
       {/* DashBoard */}
-      <div className="bg-primary rounded-lg flex justify-center items-center w-[95vw] p-1">
+      <div className=" rounded-lg relative flex justify-center items-center w-[95vw] p-1">
+        <Image
+          src={"./cryptocoins/eth.svg"}
+          alt="dashboard image"
+          width={100}
+          height={100}
+          className="object-cover absolute size-40 -top-20 left-0 hidden  md:flex"
+        />{" "}
+        <Image
+          src={"./cryptocoins/sol.svg"}
+          alt="dashboard image"
+          width={100}
+          height={100}
+          className="object-cover absolute size-40 -top-28 right-0 -z-30 "
+        />{" "}
+        {/* <Image
+          src={"./cryptocoins/btc.svg"}
+          alt="dashboard image"
+          width={100}
+          height={100}
+          className="object-cover absolute size-96 -z-30 -top-44 mx-auto hidden md:flex "
+        /> */}
         <Image
           src={"./dashboard.svg"}
           alt="dashboard image"
           width={1000}
           height={1000}
-          className="object-cover w-full  "
+          className="object-cover w-full z-10 border-primary border-2  "
         />
       </div>
     </div>

@@ -3,6 +3,8 @@
 import { motion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
+import { Button } from "./ui/button";
+import { useRouter } from "next/navigation";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -90,9 +92,11 @@ export default function Navbar() {
     },
   };
 
+  const router = useRouter();
+
   return (
     <motion.div
-      className="flex items-center justify-center mt-4  mx-auto  "
+      className="flex items-center justify-center mt-4  mx-auto md:min-w-[80vw] "
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
@@ -152,34 +156,17 @@ export default function Navbar() {
 
             {/* Right Side - Icons and Button */}
             <motion.div
-              className="flex items-center gap-6"
+              className="flex justify-center  items-center gap-2"
               initial="hidden"
               animate="visible"
               variants={containerVariants}
             >
-              {/* Settings Icon */}
-              <motion.button
-                className="text-gray-600 hover:text-black transition-colors"
-                variants={itemVariants}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              ></motion.button>
-
-              {/* User Profile Icon */}
-              <motion.button
-                className="text-gray-600  transition-colors hover:bg-accent hover:text-accent-foreground p-2 rounded-full cursor-pointer"
-                variants={itemVariants}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
+              <Button
+                onClick={() => router.push("/signin")}
+                className="md:flex hidden"
               >
-                <svg
-                  className="w-5 h-5"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                </svg>
-              </motion.button>
+                Login
+              </Button>
 
               {/* Mobile Menu Toggle */}
               <motion.button
@@ -229,6 +216,7 @@ export default function Navbar() {
                 </motion.a>
               ))}
             </div>
+            <Button className="py-5 mt-5">Login</Button>
           </motion.div>
         </div>
       </motion.nav>
