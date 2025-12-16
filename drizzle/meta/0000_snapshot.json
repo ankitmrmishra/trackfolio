@@ -1,5 +1,5 @@
 {
-  "id": "6127a902-48f6-44ba-b374-13306014375b",
+  "id": "0f3fd8f4-6438-4d37-bbd1-7b8e824fead6",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -323,9 +323,10 @@
       "columns": {
         "id": {
           "name": "id",
-          "type": "text",
+          "type": "uuid",
           "primaryKey": true,
-          "notNull": true
+          "notNull": true,
+          "default": "gen_random_uuid()"
         },
         "wallet": {
           "name": "wallet",

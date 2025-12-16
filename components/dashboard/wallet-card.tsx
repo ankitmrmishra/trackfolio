@@ -2,6 +2,9 @@
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { LucideIcon } from "lucide-react";
+
+import { WalletIcon } from "@web3icons/react/dynamic";
 
 type Wallet = {
   name: string;
@@ -18,10 +21,11 @@ interface WalletCardProps {
 
 export function WalletCard({ wallet, isSelected, onSelect }: WalletCardProps) {
   return (
-    <Button
-      variant="outline"
+    <div
       onClick={onSelect}
-      className={cn("group relative h-auto flex-col ")}
+      className={cn(
+        "group relative h-auto  flex justify-center flex-col align-middle items-center "
+      )}
     >
       {/* Icon */}
       <div
@@ -31,13 +35,13 @@ export function WalletCard({ wallet, isSelected, onSelect }: WalletCardProps) {
           isSelected && "scale-110"
         )}
       >
-        {wallet.icon}
+        <WalletIcon id={wallet.icon} variant="branded" size={64} />
       </div>
 
       {/* Wallet Name */}
       <span className="text-sm font-medium text-foreground">{wallet.name}</span>
 
       {/* Hover Effect */}
-    </Button>
+    </div>
   );
 }

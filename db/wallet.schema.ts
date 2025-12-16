@@ -1,8 +1,16 @@
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  integer,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 import { user } from "./user.schema";
 
 export const walletTable = pgTable("wallets", {
-  id: text("id").primaryKey(),
+  id: uuid("id").defaultRandom().primaryKey(),
+
   walletaddres: text("wallet").notNull(),
   blockchain: text("blockchain"),
   provider: text("provider"),

@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, Wallet, Plus } from "lucide-react";
 
 import {
@@ -17,50 +17,62 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Button } from "../ui/button";
+import { getWallets } from "@/lib/api/wallet";
+import { useQuery } from "@tanstack/react-query";
 
-type Wallet = {
+type WalletUI = {
   address: string;
-  name: string;
-  balance: string;
-  isActive: boolean;
-};
-
-type Profile = {
-  address: string;
-  ens: string | null;
-  avatar: string | null;
-  totalBalance: string;
+  provider: string;
+  blockchain: string;
 };
 
 export function WalletSwitcher({
-  wallets,
-  profile,
   onConnectWallet,
 }: {
-  wallets: Wallet[] | undefined;
-  profile: Profile;
   onConnectWallet?: () => void;
 }) {
-  const [selectedWallet, setSelectedWallet] = React.useState(
-    wallets?.find((w) => w.isActive) || wallets?.[0]
-  );
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["wallets"],
+    queryFn: getWallets,
+  });
 
-  // If no wallets, show connect wallet button
-  if (!wallets || wallets.length === 0) {
+  const wallets: WalletUI[] = data?.wallets ?? [];
+
+  const [selectedWallet, setSelectedWallet] = useState<WalletUI | null>(null);
+
+  // ✅ set default wallet after data loads
+  useEffect(() => {
+    if (!selectedWallet && wallets.length > 0) {
+      setSelectedWallet(wallets[0]);
+    }
+  }, [wallets, selectedWallet]);
+
+  if (isLoading) {
+    return (
+      <div className="px-4 py-2 text-sm text-muted-foreground">
+        Loading wallets…
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="px-4 py-2 text-sm text-destructive">
+        Failed to load wallets
+      </div>
+    );
+  }
+
+  // ✅ No wallets case
+  if (wallets.length === 0) {
     return (
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarContent
-            onClick={onConnectWallet}
-            className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground flex flex-col justify-center items-center w-full p-4"
-          >
-            <div className="flex flex-col gap-0.5 leading-none">
-              <span className="font-semibold">No Wallet Found</span>
-              <span className="text-xs text-muted-foreground">
-                Get started by connecting
-              </span>
-            </div>
-            <Button className="w-full">Connect Wallet</Button>
+          <SidebarContent className="flex flex-col gap-3 p-4">
+            <div className="text-sm font-medium">No wallet connected</div>
+            <Button onClick={onConnectWallet} className="w-full">
+              Connect Wallet
+            </Button>
           </SidebarContent>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -72,60 +84,53 @@ export function WalletSwitcher({
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <SidebarMenuButton
-              size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
-            >
-              <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
+            <SidebarMenuButton size="lg">
+              <div className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
                 <Wallet className="size-4" />
               </div>
+
               <div className="flex flex-col gap-0.5 leading-none">
-                <span className="font-semibold">{selectedWallet?.name}</span>
+                <span className="font-semibold capitalize">
+                  {selectedWallet?.address.slice(0, 6)}…
+                  {selectedWallet?.address.slice(-4)}
+                </span>
                 <span className="text-xs text-muted-foreground">
-                  {selectedWallet?.address}
+                  {selectedWallet?.provider}
                 </span>
               </div>
+
               <ChevronsUpDown className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
-          <DropdownMenuContent
-            className="w-[--radix-dropdown-menu-trigger-width] min-w-56"
-            align="start"
-          >
-            {/* Wallet List */}
+
+          <DropdownMenuContent align="start" className="min-w-56">
             {wallets.map((wallet) => (
               <DropdownMenuItem
                 key={wallet.address}
                 onSelect={() => setSelectedWallet(wallet)}
-                className="gap-2 p-2"
+                className="gap-2"
               >
-                <div className="flex size-6 items-center justify-center rounded-sm border">
-                  <Wallet className="size-4 shrink-0" />
-                </div>
-                <div className="flex flex-col gap-0.5 flex-1">
-                  <span className="font-medium text-sm">{wallet.name}</span>
+                <Wallet className="size-4" />
+                <div className="flex flex-col flex-1">
+                  <span className="text-sm font-medium capitalize">
+                    {wallet.provider}
+                  </span>
                   <span className="text-xs text-muted-foreground">
-                    {wallet.address}
+                    {wallet.address.slice(0, 6)}…{wallet.address.slice(-4)}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium">{wallet.balance}</span>
-                  {wallet.address === selectedWallet?.address && (
-                    <Check className="size-4" />
-                  )}
-                </div>
+
+                {wallet.address === selectedWallet?.address && (
+                  <Check className="size-4" />
+                )}
               </DropdownMenuItem>
             ))}
 
-            {/* Add Wallet Button */}
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="gap-2 p-2" onSelect={onConnectWallet}>
-              <div className="flex size-6 items-center justify-center rounded-sm border border-dashed">
-                <Plus className="size-4" />
-              </div>
-              <div className="font-medium text-muted-foreground">
-                Add Wallet
-              </div>
+
+            <DropdownMenuItem onSelect={onConnectWallet} className="gap-2">
+              <Plus className="size-4" />
+              Add Wallet
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
